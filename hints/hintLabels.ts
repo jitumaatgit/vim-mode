@@ -12,26 +12,34 @@
 // (activate it), is a prefix of several labels (keep filtering), or matches
 // nothing (teardown).
 
-export const HINT_CHARS = "asdfghjklqwertyuiopzxcvbnm";
+// Vimium's default linkHintCharacters, kept for muscle-memory parity when the
+// plugin's hintCharacters setting is left at its default.
+export const DEFAULT_HINT_CHARS = "sadfjklewcmpgh";
 
-// 24^2 = 576, so up to this many targets stay at 2-character labels.
-export const MAX_HINT_TARGETS = 576;
+// Cap so a pathological view can't flood the overlay. With the default
+// 12-char set this keeps labels at 3 characters maximum (12^3 = 1728).
+export const MAX_HINT_TARGETS = 512;
 
-export function generateHintLabels(count: number): string[] {
+export function normalizeHintChars(raw: string): string {
+    const chars = [...new Set(raw.toLowerCase().replace(/\s+/g, ""))];
+    return chars.length > 0 ? chars.join("") : DEFAULT_HINT_CHARS;
+}
+
+export function generateHintLabels(count: number, chars: string): string[] {
     if (count <= 0) return [];
 
-    const base = HINT_CHARS.length;
+    const base = chars.length;
     let length = 1;
     while (Math.pow(base, length) < count) length++;
 
-    return Array.from({ length: count }, (_, i) => labelAt(i, length));
+    return Array.from({ length: count }, (_, i) => labelAt(i, length, chars));
 }
 
-function labelAt(index: number, length: number): string {
+function labelAt(index: number, length: number, chars: string): string {
     let label = "";
     for (let i = 0; i < length; i++) {
-        label = HINT_CHARS[index % HINT_CHARS.length] + label;
-        index = Math.floor(index / HINT_CHARS.length);
+        label = chars[index % chars.length] + label;
+        index = Math.floor(index / chars.length);
     }
     return label;
 }

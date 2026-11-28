@@ -26,6 +26,6 @@ Follow the official [setup guide](https://docs.vencord.dev/installing/custom-plu
 1. Go to your `src/userplugins` folder  
 2. Clone command
    ```sh
-   git clone https://github.com/pk-vishnu/vimMode/
+   git clone https://github.com/jitumaatgit/vim-mode/
    ```
-3. Build and inject 
+   (fork of [pk-vishnu/vimMode](https://github.com/pk-vishnu/vim-mode) with link hints)

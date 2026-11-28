@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { generateHintLabels } from "./hintLabels";
+import { generateHintLabels, normalizeHintChars } from "./hintLabels";
 import { destroyHintOverlay, filterHintOverlay, renderHintOverlay } from "./hintOverlay";
 import { collectHintTargets, type HintTarget } from "./hintTargets";
 
@@ -19,14 +19,16 @@ interface ActiveHint {
 
 let mounted = false;
 let enabled: () => boolean = () => true;
+let hintChars: () => string = () => "";
 let active = false;
 let typed = "";
 let hints: ActiveHint[] = [];
 
-export function mountHints(isEnabled: () => boolean): void {
+export function mountHints(isEnabled: () => boolean, getHintChars: () => string): void {
     if (mounted) return;
     mounted = true;
     enabled = isEnabled;
+    hintChars = getHintChars;
     document.addEventListener("keydown", onGlobalKeyDown, true);
 }
 
@@ -102,7 +104,7 @@ function showHints(): void {
     const targets = collectHintTargets();
     if (targets.length === 0) return;
 
-    const labels = generateHintLabels(targets.length);
+    const labels = generateHintLabels(targets.length, normalizeHintChars(hintChars()));
     const labeled: HintTarget[] = targets.map((t, i) => ({ ...t, label: labels[i] }));
 
     hints = labeled.map(t => ({ label: t.label, element: t.element }));

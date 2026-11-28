@@ -24,6 +24,11 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         default: true,
         description: "Press 'f' outside of inputs to show Vimium-style link hints over clickable elements"
+    },
+    hintCharacters: {
+        type: OptionType.STRING,
+        default: "sadfjklewcmpgh",
+        description: "Characters used for link hint labels (Vimium's 'linkHintCharacters'; order matters — earlier characters appear in more labels)"
     }
 });
 
@@ -83,7 +88,7 @@ export default definePlugin({
         render: VimScrollToggle
     },
     start() {
-        mountHints(() => settings.store.enableHints);
+        mountHints(() => settings.store.enableHints, () => settings.store.hintCharacters);
     },
 
     stop() {
