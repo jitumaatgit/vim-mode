@@ -8,6 +8,7 @@ import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { definePluginSettings } from "@api/Settings";
 import definePlugin, { IconComponent, OptionType } from "@utils/types";
 
+import { mountHints, unmountHints } from "./hints/hints";
 import { vim } from "./core/vim";
 import { VimStatus } from "./VimStatus";
 
@@ -18,6 +19,11 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         default: true,
         description: "Use 'j' and 'k' to scroll the chat in Normal mode",
+    },
+    enableHints: {
+        type: OptionType.BOOLEAN,
+        default: true,
+        description: "Press 'f' outside of inputs to show Vimium-style link hints over clickable elements"
     }
 });
 
@@ -71,12 +77,19 @@ const VimScrollToggle: ChatBarButtonFactory = ({ isMainChat }) => {
 export default definePlugin({
     name: "VimMode",
     authors: [{ name: "iamvpk_", id: 696663007023071233n }],
-    description: "Vim-style navigation & motions",
-    settings: settings,
+    description: "Vim-style navigation & motions, plus Vimium-style link hints (f)",
     chatBarButton: {
         icon: VimScrollIcon,
         render: VimScrollToggle
     },
+    start() {
+        mountHints(() => settings.store.enableHints);
+    },
+
+    stop() {
+        unmountHints();
+    },
+
     onKeyDown(e: KeyboardEvent) {
         const { block } = vim.handleKey(e);
         if (block) {
