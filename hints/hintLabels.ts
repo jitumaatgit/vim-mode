@@ -22,7 +22,9 @@ export const MAX_HINT_TARGETS = 512;
 
 export function normalizeHintChars(raw: string): string {
     const chars = [...new Set(raw.toLowerCase().replace(/\s+/g, ""))];
-    return chars.length > 0 ? chars.join("") : DEFAULT_HINT_CHARS;
+    // A one-character alphabet cannot produce unique labels: base^L stays 1
+    // forever, so it would hang the renderer when building a hint batch.
+    return chars.length > 1 ? chars.join("") : DEFAULT_HINT_CHARS;
 }
 
 export function generateHintLabels(count: number, chars: string): string[] {
