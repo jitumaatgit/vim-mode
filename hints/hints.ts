@@ -150,9 +150,27 @@ function activate(element: HTMLElement): void {
 
 function isEditable(el: Element | null): boolean {
     return el instanceof HTMLElement && (
-        el instanceof HTMLInputElement
+        isTextInput(el)
         || el instanceof HTMLTextAreaElement
         || el.isContentEditable
         || el.getAttribute("role") === "textbox"
     );
+}
+
+function isTextInput(el: HTMLElement): boolean {
+    if (!(el instanceof HTMLInputElement)) return false;
+    // Inputs like checkbox, radio, file, and button are actionable controls,
+    // not text entry: hinting them must click/toggle them rather than focus.
+    return ![
+        "button",
+        "checkbox",
+        "color",
+        "file",
+        "hidden",
+        "image",
+        "radio",
+        "range",
+        "reset",
+        "submit"
+    ].includes(el.type);
 }
